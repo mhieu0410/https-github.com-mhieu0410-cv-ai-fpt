@@ -110,7 +110,7 @@ export default function SuggestClient() {
       }
 
       const plan = await getUserPlan(supabase, session.user.id)
-      setIsPro(plan.isPro)
+      setIsPro(plan.hasPlus) // PDF sạch cho gói trả phí (Plus/Pro)
 
       const { data: cv, error: cvError } = await supabase
         .from('cvs')
@@ -211,10 +211,6 @@ export default function SuggestClient() {
         <div className="fixed bottom-6 right-6 z-50 bg-white border-4 border-black text-black text-sm font-black uppercase tracking-widest px-6 py-4 rounded-xl flex items-center gap-3 shadow-[8px_8px_0_0_#000]">
           <span className="text-green-500 text-xl">✓</span>
           <span>Đã xuất File PDF</span>
-          <span className="text-zinc-300">—</span>
-          <a href="/feedback?from=pdf_export" className="text-[var(--fpt-orange)] hover:underline underline-offset-4 transition-all">
-            Góp ý
-          </a>
           <button onClick={() => setPdfToast(false)} className="hover:scale-125 ml-2 leading-none text-xl transition-transform">×</button>
         </div>
       )}
@@ -270,17 +266,6 @@ export default function SuggestClient() {
           })}
         </div>
 
-        {suggestions.length > 0 && (
-          <div className="text-center text-[13px] font-black uppercase tracking-widest text-zinc-500 mt-16 bg-white border-4 border-black p-6 rounded-2xl shadow-[6px_6px_0_0_#000]">
-            AI Đánh giá có chính xác không?{' '}
-            <a
-              href="/feedback?from=ai_suggestion"
-              className="text-[var(--fpt-orange)] hover:underline ml-2"
-            >
-              GÓP Ý NGAY →
-            </a>
-          </div>
-        )}
       </div>
     </div>
   )

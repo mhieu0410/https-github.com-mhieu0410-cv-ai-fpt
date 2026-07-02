@@ -18,7 +18,7 @@ export async function POST(
   // ── Fetch order ────────────────────────────────────────────────────────────
   const { data: order, error: fetchError } = await db
     .from('orders')
-    .select('id, status, user_id')
+    .select('id, status, user_id, plan')
     .eq('id', orderId)
     .single()
 
@@ -44,12 +44,13 @@ export async function POST(
     return NextResponse.json({ error: 'Cập nhật đơn hàng thất bại.' }, { status: 500 })
   }
 
-  // ── (b) Update profile → pro ───────────────────────────────────────────────
+  // ── (b) Update profile → gói theo đơn (plus/pro) ───────────────────────────
+  const tier = String(order.plan).startsWith('plus') ? 'plus' : 'pro'
   const proExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
 
   const { error: profileUpdateError } = await db
     .from('profiles')
-    .update({ plan: 'pro', pro_expires_at: proExpiresAt })
+    .update({ plan: tier, pro_expires_at: proExpiresAt })
     .eq('id', order.user_id)
 
   if (profileUpdateError) {
@@ -66,5 +67,5 @@ export async function POST(
     })
   }
 
-  return NextResponse.json({ success: true, orderId, plan: 'pro', proExpiresAt })
+  return NextResponse.json({ success: true, orderId, plan: tier, proExpiresAt })
 }

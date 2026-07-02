@@ -47,6 +47,9 @@ interface Props {
   cvId: string
   cvTitle: string
   cvContent: CvData
+  /** Gói trả phí (Plus/Pro) — mở khóa phân tích chi tiết */
+  hasPlus: boolean
+  /** Gói Pro — mở khóa thêm thư xin việc + mẹo phỏng vấn */
   isPro: boolean
 }
 
@@ -135,7 +138,7 @@ function JobCard({ job, onClick, active }: { job: RecommendedJob; onClick: () =>
   )
 }
 
-export default function MatchForm({ cvId, cvTitle, cvContent, isPro }: Props) {
+export default function MatchForm({ cvId, cvTitle, cvContent, hasPlus, isPro }: Props) {
   const router = useRouter()
   const [tab, setTab] = useState<'jobs' | 'manual'>('jobs')
 
@@ -358,7 +361,7 @@ export default function MatchForm({ cvId, cvTitle, cvContent, isPro }: Props) {
 
                   {/* Detail — Pro gate */}
                   <div className="mt-8 relative z-10">
-                    {isPro ? (
+                    {hasPlus ? (
                       <div className="flex flex-col gap-6">
                         {result.why_good_fit && (
                           <div className="bg-white border-4 border-black p-6 rounded-xl shadow-[4px_4px_0_0_#000]">
@@ -386,7 +389,7 @@ export default function MatchForm({ cvId, cvTitle, cvContent, isPro }: Props) {
                           )}
                         </div>
 
-                        {result.cover_letter && (
+                        {isPro && result.cover_letter && (
                           <div className="bg-white border-4 border-black p-6 rounded-xl shadow-[4px_4px_0_0_#000]">
                             <div className="flex items-center justify-between mb-3">
                               <h3 className="text-[13px] font-black uppercase tracking-widest text-black bg-[#C4A1FF] inline-block px-3 py-1 border-2 border-black">✉️ THƯ XIN VIỆC GỢI Ý</h3>
@@ -402,7 +405,7 @@ export default function MatchForm({ cvId, cvTitle, cvContent, isPro }: Props) {
                           </div>
                         )}
 
-                        {result.interview_tips?.length > 0 && (
+                        {isPro && result.interview_tips?.length > 0 && (
                           <div className="bg-white border-4 border-black p-6 rounded-xl shadow-[4px_4px_0_0_#000]">
                             <h3 className="text-[13px] font-black uppercase tracking-widest text-black mb-4 bg-yellow-300 inline-block px-3 py-1 border-2 border-black">💡 MẸO PHỎNG VẤN</h3>
                             <ul className="space-y-3">
@@ -413,6 +416,13 @@ export default function MatchForm({ cvId, cvTitle, cvContent, isPro }: Props) {
                           </div>
                         )}
 
+                        {!isPro && (
+                          <div className="bg-[#C4A1FF] border-4 border-black p-6 rounded-xl shadow-[4px_4px_0_0_#000] text-center">
+                            <p className="text-[13px] font-black uppercase tracking-widest text-black mb-2">🔒 Chỉ có ở gói Pro</p>
+                            <p className="text-black font-bold text-[14px] mb-4">Mở khóa <b>thư xin việc soạn sẵn</b> + <b>mẹo phỏng vấn</b> riêng cho vị trí này.</p>
+                            <Link href="/upgrade" className="inline-block py-3 px-6 rounded-xl border-4 border-black bg-black text-white font-black uppercase tracking-widest text-[13px] shadow-[4px_4px_0_0_#fff] hover:-translate-y-1 transition-all">Nâng cấp Pro →</Link>
+                          </div>
+                        )}
                         <Link href={`/cv/${cvId}/edit`} className="text-center py-4 px-4 rounded-xl border-4 border-black bg-[var(--fpt-orange)] text-white font-black uppercase tracking-widest text-[14px] shadow-[4px_4px_0_0_#000] hover:-translate-y-1 hover:shadow-none active:scale-95 transition-all">
                           SỬA CV NGAY
                         </Link>
@@ -422,10 +432,10 @@ export default function MatchForm({ cvId, cvTitle, cvContent, isPro }: Props) {
                         <div className="text-4xl mb-3">🔒</div>
                         <h3 className="text-xl font-black uppercase tracking-tighter text-black mb-2">Mở khóa phân tích chi tiết</h3>
                         <p className="text-zinc-600 font-bold text-[14px] max-w-md mx-auto mb-6">
-                          Xem lý do phù hợp, kỹ năng còn thiếu, <b>thư xin việc soạn sẵn</b> và <b>mẹo phỏng vấn</b> riêng cho vị trí này — dành cho tài khoản Pro.
+                          Xem <b>lý do phù hợp</b> và <b>kỹ năng còn thiếu</b> từ gói Plus; gói Pro có thêm <b>thư xin việc</b> và <b>mẹo phỏng vấn</b> riêng cho vị trí này.
                         </p>
                         <Link href="/upgrade" className="inline-block py-4 px-8 rounded-xl border-4 border-black bg-black text-white font-black uppercase tracking-widest text-[14px] shadow-[4px_4px_0_0_var(--fpt-orange)] hover:-translate-y-1 hover:shadow-[6px_6px_0_0_var(--fpt-orange)] active:scale-95 transition-all">
-                          NÂNG CẤP PRO →
+                          XEM CÁC GÓI →
                         </Link>
                       </div>
                     )}

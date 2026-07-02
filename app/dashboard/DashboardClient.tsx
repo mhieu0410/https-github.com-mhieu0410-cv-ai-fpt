@@ -89,7 +89,7 @@ function SkeletonCard() {
 }
 
 // ── CV card ────────────────────────────────────────────────────────────────
-function CVCard({ cv, isPro, onDeleted, onDuplicated }: { cv: CV; isPro: boolean; onDeleted: (id: string) => void; onDuplicated: (cv: CV) => void }) {
+function CVCard({ cv, hasPlus, isPro, onDeleted, onDuplicated }: { cv: CV; hasPlus: boolean; isPro: boolean; onDeleted: (id: string) => void; onDuplicated: (cv: CV) => void }) {
   const router = useRouter()
   const [downloading, setDownloading] = useState(false)
   const [pdfToast, setPdfToast] = useState(false)
@@ -128,7 +128,7 @@ function CVCard({ cv, isPro, onDeleted, onDuplicated }: { cv: CV; isPro: boolean
         .single()
       if (!data) return
       const { Pdf } = getTemplate(data.template || 'classic')
-      const blob = await pdf(<Pdf data={data.content} isPro={isPro} />).toBlob()
+      const blob = await pdf(<Pdf data={data.content} isPro={hasPlus} />).toBlob()
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
@@ -193,8 +193,6 @@ function CVCard({ cv, isPro, onDeleted, onDuplicated }: { cv: CV; isPro: boolean
         <div className="fixed bottom-6 right-6 z-50 bg-white border-4 border-black text-black text-sm font-black uppercase tracking-widest px-5 py-4 rounded-xl flex items-center gap-3 shadow-[8px_8px_0_0_#000]">
           <span className="text-green-500 text-xl">✓</span>
           <span>Đã xuất File PDF</span>
-          <span className="text-zinc-300">—</span>
-          <a href="/feedback?from=pdf_export" className="text-[var(--fpt-orange)] hover:underline underline-offset-4 transition-all">Góp ý cho chúng tôi</a>
           <button onClick={() => setPdfToast(false)} className="hover:scale-125 ml-2 leading-none text-xl transition-transform">×</button>
         </div>
       )}
@@ -365,10 +363,10 @@ function DashboardContent() {
     )
   }
 
-  const atLimit = !planInfo?.isPro && cvs.length >= CONFIG.freeCvLimit
+  const atLimit = !planInfo?.hasPlus && cvs.length >= CONFIG.freeCvLimit
   const newCvDest = atLimit ? '/upgrade' : '/cv/new'
-  const planLabel = planInfo?.isPro ? `Pro` : 'Free'
-  const usageHint = planInfo?.isPro ? 'Không giới hạn' : `${cvs.length}/${CONFIG.freeCvLimit} Bản`
+  const planLabel = planInfo?.plan === 'pro' ? 'Pro' : planInfo?.plan === 'plus' ? 'Plus' : 'Free'
+  const usageHint = planInfo?.hasPlus ? 'Không giới hạn' : `${cvs.length}/${CONFIG.freeCvLimit} Bản`
 
   return (
     <div className="min-h-screen bg-zinc-50 pt-10 pb-20 px-4 md:px-8">
@@ -386,9 +384,9 @@ function DashboardContent() {
             </h1>
             <p className="text-xl md:text-2xl font-bold text-zinc-500 flex flex-wrap items-center gap-3 mt-2">
               <span>Xin chào,</span> <span className="text-black bg-yellow-300 px-2 leading-relaxed">{fullName || email?.split('@')[0]}</span>
-              {planInfo?.isPro && (
+              {planInfo?.hasPlus && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-gradient-to-r from-yellow-300 to-yellow-500 text-black border-2 border-black rounded-lg text-[12px] font-black uppercase tracking-widest shadow-[2px_2px_0_0_#000] animate-pulse">
-                  <span>👑</span> VIP PRO
+                  <span>👑</span> {planLabel}
                 </span>
               )}
             </p>
@@ -398,8 +396,8 @@ function DashboardContent() {
         {/* Stats Bento Grid */}
         <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mb-16">
           <StatCard index={0} label="Hồ Sơ Đã Tạo" value={String(cvs.length)} bgClass="bg-[#C4A1FF]" onClick={() => document.getElementById('cv-list')?.scrollIntoView({ behavior: 'smooth' })} />
-          <StatCard index={1} label="Gói Hiện Tại" value={planLabel} hint={planInfo?.isPro ? `Còn ${planInfo.daysLeft} ngày` : 'Nâng cấp Pro'} bgClass={planInfo?.isPro ? 'bg-yellow-400' : 'bg-[var(--fpt-orange)]'} onClick={() => router.push('/upgrade')} />
-          <StatCard index={2} label="Hạn Mức (CV)" value={planInfo?.isPro ? '∞' : `${cvs.length}`} hint={usageHint} onClick={() => router.push('/upgrade')} />
+          <StatCard index={1} label="Gói Hiện Tại" value={planLabel} hint={planInfo?.hasPlus ? `Còn ${planInfo.daysLeft} ngày` : 'Nâng cấp gói'} bgClass={planInfo?.hasPlus ? 'bg-yellow-400' : 'bg-[var(--fpt-orange)]'} onClick={() => router.push('/upgrade')} />
+          <StatCard index={2} label="Hạn Mức (CV)" value={planInfo?.hasPlus ? '∞' : `${cvs.length}`} hint={usageHint} onClick={() => router.push('/upgrade')} />
         </div>
 
         {/* Toolbar */}
@@ -516,6 +514,7 @@ function DashboardContent() {
               <CVCard
                 key={cv.id}
                 cv={cv}
+                hasPlus={!!planInfo?.hasPlus}
                 isPro={!!planInfo?.isPro}
                 onDeleted={(id) => setCvs((prev) => prev.filter((c) => c.id !== id))}
                 onDuplicated={(nc) => setCvs((prev) => [nc, ...prev])}

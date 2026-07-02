@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 
-type PlanBadge = { type: 'free' } | { type: 'pro'; daysLeft: number }
+type PlanBadge = { type: 'free' } | { type: 'paid'; label: string; daysLeft: number }
 
 interface NavbarLinksProps {
   email: string
@@ -19,7 +19,6 @@ const NAV_LINKS = [
   { label: 'Dashboard',    href: '/dashboard' },
   { label: 'Khám phá FPT', href: '/companies' },
   { label: 'Đơn hàng',     href: '/orders/me' },
-  { label: 'Góp ý',        href: '/feedback?from=navbar' },
 ] as const
 
 function shortenEmail(email: string): string {
@@ -29,10 +28,10 @@ function shortenEmail(email: string): string {
 }
 
 function PlanBadge({ badge }: { badge: PlanBadge }) {
-  if (badge.type === 'pro') {
+  if (badge.type === 'paid') {
     return (
       <span className="inline-flex items-center rounded-full border border-[var(--fpt-orange)]/25 bg-[var(--fpt-orange)]/10 px-2.5 py-1 text-xs font-medium text-[var(--fpt-orange)]">
-        Pro · {badge.daysLeft} ngày
+        {badge.label} · {badge.daysLeft} ngày
       </span>
     )
   }

@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
-import { CONFIG } from '@/lib/config'
-import { getUserPlan, countUserCvs } from '@/lib/user-plan'
+import { getUserPlan } from '@/lib/user-plan'
 import { createRouteSupabase } from '@/lib/supabase-server'
 
 export async function POST(
@@ -15,16 +14,13 @@ export async function POST(
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  // Tôn trọng hạn mức gói Free
+  // Nhân bản CV chỉ dành cho gói trả phí (Plus/Pro)
   const plan = await getUserPlan(supabase, user.id)
-  if (!plan.isPro) {
-    const count = await countUserCvs(supabase, user.id)
-    if (count >= CONFIG.freeCvLimit) {
-      return NextResponse.json(
-        { error: 'free_limit_reached', limit: CONFIG.freeCvLimit, current: count },
-        { status: 403 }
-      )
-    }
+  if (!plan.hasPlus) {
+    return NextResponse.json(
+      { error: 'need_plus', message: 'Nhân bản CV chỉ dành cho gói Plus/Pro.' },
+      { status: 403 }
+    )
   }
 
   const { data: src, error: fetchError } = await supabase

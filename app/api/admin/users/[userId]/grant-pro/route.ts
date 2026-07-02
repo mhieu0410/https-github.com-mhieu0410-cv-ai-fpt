@@ -15,6 +15,7 @@ export async function POST(
   // ── Parse & validate body ─────────────────────────────────────────────────
   const body = await request.json().catch(() => ({}))
   const days = typeof body.days === 'number' ? body.days : 30
+  const tier: 'plus' | 'pro' = body.plan === 'plus' ? 'plus' : 'pro'
 
   if (!Number.isInteger(days) || days < 1 || days > 365) {
     return NextResponse.json({ error: 'days phải là số nguyên từ 1 đến 365.' }, { status: 400 })
@@ -39,7 +40,8 @@ export async function POST(
   const now = Date.now()
 
   let base = now
-  if (profile.plan === 'pro' && profile.pro_expires_at) {
+  // Gia hạn nếu đang còn gói trả phí (plus hoặc pro) và cùng loại gói
+  if (profile.plan === tier && profile.pro_expires_at) {
     const currentExpiry = new Date(profile.pro_expires_at).getTime()
     if (currentExpiry > now) {
       // Still active → extend from current expiry
@@ -52,7 +54,7 @@ export async function POST(
   // ── Update profile ────────────────────────────────────────────────────────
   const { error: updateError } = await db
     .from('profiles')
-    .update({ plan: 'pro', pro_expires_at: newExpiresAt })
+    .update({ plan: tier, pro_expires_at: newExpiresAt })
     .eq('id', userId)
 
   if (updateError) {
@@ -60,7 +62,7 @@ export async function POST(
     return NextResponse.json({ error: 'Cập nhật thất bại.' }, { status: 500 })
   }
 
-  console.info('[admin/grant-pro]', { adminEmail: user.email, userId, days, newExpiresAt })
+  console.info('[admin/grant-pro]', { adminEmail: user.email, userId, tier, days, newExpiresAt })
 
-  return NextResponse.json({ success: true, newExpiresAt })
+  return NextResponse.json({ success: true, plan: tier, newExpiresAt })
 }

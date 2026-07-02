@@ -11,13 +11,19 @@ function generateOrderCode(): string {
   return code
 }
 
-export async function POST() {
+export async function POST(request: Request) {
   const supabase = await createRouteSupabase()
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+
+  // Chọn gói: 'plus' (9k) hoặc 'pro' (19k) — mặc định 'pro'
+  const body = await request.json().catch(() => ({}))
+  const tier: 'plus' | 'pro' = body.plan === 'plus' ? 'plus' : 'pro'
+  const planCode = `${tier}_1month`
+  const amount = tier === 'plus' ? CONFIG.plusPrice : CONFIG.proPrice
 
   const MAX_RETRIES = 3
   for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
@@ -28,8 +34,8 @@ export async function POST() {
       .insert({
         user_id: user.id,
         order_code: orderCode,
-        plan: 'pro_1month',
-        amount: CONFIG.proPrice,
+        plan: planCode,
+        amount,
         status: 'pending',
       })
       .select('id, order_code')

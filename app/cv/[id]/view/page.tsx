@@ -46,7 +46,9 @@ export default async function ViewCvPage({
   if (!cv) redirect('/dashboard?error=cv_not_found')
 
   const content = cv.content as CvContent
-  const { isPro: userIsPro } = await getUserPlan(supabase, user.id)
+  const { hasPlus } = await getUserPlan(supabase, user.id)
+  // CvStudio dùng `isPro` để mở khóa mẫu Premium + PDF sạch → cả hai thuộc gói trả phí (Plus/Pro)
+  const userIsPro = hasPlus
 
   return (
     <>

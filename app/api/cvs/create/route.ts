@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   }
 
   const plan = await getUserPlan(supabase, user.id)
-  if (!plan.isPro) {
+  if (!plan.hasPlus) {
     const count = await countUserCvs(supabase, user.id)
     if (count >= CONFIG.freeCvLimit) {
       return NextResponse.json(

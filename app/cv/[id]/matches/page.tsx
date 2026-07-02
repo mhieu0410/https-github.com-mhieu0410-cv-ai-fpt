@@ -11,6 +11,9 @@ interface MatchResultJson {
   missing_skills?: string[]
   strengths?: string[]
   recommendation?: string
+  job_title?: string
+  job_company?: string
+  job_url?: string
 }
 
 interface MatchRow {
@@ -95,9 +98,25 @@ export default async function MatchesHistoryPage({
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="text-zinc-500 text-xs mb-1">{fmtDateTime(m.created_at)}</p>
-                        <p className="text-zinc-300 text-sm line-clamp-2 whitespace-pre-line">
-                          {m.job_text.slice(0, 220)}{m.job_text.length > 220 ? '…' : ''}
+                        {r?.job_title && (
+                          <p className="text-white font-semibold text-sm">
+                            {r.job_title}
+                            {r.job_company && <span className="text-zinc-400 font-normal"> · {r.job_company}</span>}
+                          </p>
+                        )}
+                        <p className="text-zinc-300 text-sm line-clamp-2 whitespace-pre-line mt-0.5">
+                          {m.job_text.slice(0, 200)}{m.job_text.length > 200 ? '…' : ''}
                         </p>
+                        {r?.job_url && (
+                          <a
+                            href={r.job_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-violet-400 hover:text-violet-300 hover:underline"
+                          >
+                            Xem tin tuyển dụng ↗
+                          </a>
+                        )}
                       </div>
                     </div>
 

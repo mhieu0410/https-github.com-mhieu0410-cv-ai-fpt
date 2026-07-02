@@ -1,11 +1,6 @@
-import AppNavbar from '@/components/AppNavbar'
-import FeedbackClient from './FeedbackClient'
+import { redirect } from 'next/navigation'
 
+// Chức năng feedback đã gỡ — chuyển hướng về dashboard.
 export default function FeedbackPage() {
-  return (
-    <>
-      <AppNavbar />
-      <FeedbackClient />
-    </>
-  )
+  redirect('/dashboard')
 }

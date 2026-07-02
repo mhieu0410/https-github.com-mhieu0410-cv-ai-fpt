@@ -71,14 +71,18 @@ export async function POST(request: NextRequest) {
     ? Math.round(raw.fit_score * 100)
     : Math.round(raw.fit_score)
 
+  const jobRec = job as Record<string, string>
   const result = {
     ...raw,
     // Các field chuẩn hoá để tương thích trang Lịch sử match (đọc shape cũ)
     overall_score,
     recommendation: raw.why_good_fit ?? '',
+    // Lưu thông tin việc để mai mốt tìm lại được ở Lịch sử match
+    job_title: jobRec.title ?? '',
+    job_company: jobRec.company ?? '',
+    job_url: jobRec.job_url ?? '',
   }
 
-  const jobRec = job as Record<string, string>
   const job_text = jobRec.job_description || jobRec.title || 'Công việc'
 
   await supabase.from('matches').insert({

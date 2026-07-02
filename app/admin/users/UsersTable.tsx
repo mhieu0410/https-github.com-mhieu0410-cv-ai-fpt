@@ -20,18 +20,21 @@ type TabKey = 'all' | 'free' | 'pro' | 'expired'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+// Lưu ý: state 'pro' ở đây nghĩa là "đang có gói trả phí" (Plus hoặc Pro) — giữ tên
+// để không phá logic lọc/nút hiện có; nhãn hiển thị dùng đúng tên gói.
 function getPlanState(plan: string, proExpiresAt: string | null): 'free' | 'pro' | 'expired' {
-  if (plan !== 'pro') return 'free'
+  if (plan !== 'plus' && plan !== 'pro') return 'free'
   if (!proExpiresAt) return 'expired'
   return new Date(proExpiresAt) > new Date() ? 'pro' : 'expired'
 }
 
 function getPlanBadge(plan: string, proExpiresAt: string | null) {
   const state = getPlanState(plan, proExpiresAt)
+  const name = plan === 'pro' ? 'Pro' : 'Plus'
   if (state === 'free') return { label: 'Free', cls: 'text-zinc-500 bg-zinc-100' }
-  if (state === 'expired') return { label: 'Pro hết hạn', cls: 'text-red-700 bg-red-100' }
+  if (state === 'expired') return { label: `${name} hết hạn`, cls: 'text-red-700 bg-red-100' }
   const daysLeft = Math.ceil((new Date(proExpiresAt!).getTime() - Date.now()) / 86400000)
-  return { label: `Pro còn ${daysLeft} ngày`, cls: 'text-[var(--fpt-orange)] bg-orange-50' }
+  return { label: `${name} còn ${daysLeft} ngày`, cls: 'text-[var(--fpt-orange)] bg-orange-50' }
 }
 
 function fmtDate(iso: string) {
@@ -122,19 +125,24 @@ function UserModal({
     return () => { active = false }
   }, [user.id])
 
-  async function handleGrantPro() {
-    const ok = window.confirm(`Nâng user "${user.email}" lên Pro 30 ngày?`)
+  async function handleGrant(tier: 'plus' | 'pro') {
+    const label = tier === 'pro' ? 'Pro' : 'Plus'
+    const ok = window.confirm(`Nâng user "${user.email}" lên ${label} 30 ngày?`)
     if (!ok) return
     setActing(true)
     try {
-      const res = await fetch(`/api/admin/users/${user.id}/grant-pro`, { method: 'POST' })
+      const res = await fetch(`/api/admin/users/${user.id}/grant-pro`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan: tier }),
+      })
       const json = await res.json()
       if (!res.ok) {
         onAction(json.error ?? 'Có lỗi xảy ra.', 'error')
         return
       }
       onClose()
-      onAction('Đã nâng lên Pro 30 ngày!', 'success')
+      onAction(`Đã nâng lên ${label} 30 ngày!`, 'success')
       router.refresh()
     } catch {
       onAction('Lỗi kết nối, thử lại.', 'error')
@@ -284,20 +292,29 @@ function UserModal({
           </button>
 
           {planState !== 'pro' ? (
-            <button
-              onClick={handleGrantPro}
-              disabled={acting}
-              className="px-5 py-3 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-xl transition-all shadow-md active:scale-95"
-            >
-              {acting ? 'Đang xử lý...' : 'Nâng lên Pro 30 ngày'}
-            </button>
+            <>
+              <button
+                onClick={() => handleGrant('plus')}
+                disabled={acting}
+                className="px-5 py-3 text-sm font-bold text-white bg-violet-600 hover:bg-violet-700 disabled:opacity-50 rounded-xl transition-all shadow-md active:scale-95"
+              >
+                {acting ? '...' : 'Cấp Plus 30 ngày'}
+              </button>
+              <button
+                onClick={() => handleGrant('pro')}
+                disabled={acting}
+                className="px-5 py-3 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-xl transition-all shadow-md active:scale-95"
+              >
+                {acting ? '...' : 'Cấp Pro 30 ngày'}
+              </button>
+            </>
           ) : (
             <button
               onClick={handleRevokePro}
               disabled={acting}
               className="px-5 py-3 text-sm font-bold text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 rounded-xl transition-all shadow-md active:scale-95"
             >
-              {acting ? 'Đang xử lý...' : 'Hủy gói Pro'}
+              {acting ? 'Đang xử lý...' : 'Hủy gói'}
             </button>
           )}
         </div>

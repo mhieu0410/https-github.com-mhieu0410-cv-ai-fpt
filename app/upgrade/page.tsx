@@ -6,16 +6,16 @@ import { getUserPlan } from '@/lib/user-plan'
 export default async function UpgradePage() {
   const supabase = await createServerSupabase()
   const { data: { session } } = await supabase.auth.getSession()
-  let isPro = false
+  let plan: 'free' | 'plus' | 'pro' = 'free'
   if (session) {
     const planInfo = await getUserPlan(supabase, session.user.id)
-    isPro = planInfo.isPro
+    plan = planInfo.plan
   }
 
   return (
     <>
       <AppNavbar />
-      <UpgradeClient isPro={isPro} />
+      <UpgradeClient plan={plan} />
     </>
   )
 }

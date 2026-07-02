@@ -37,8 +37,8 @@ export async function PUT(
   const meta = getTemplate(template)
   if (meta.isPro) {
     const plan = await getUserPlan(supabase, user.id)
-    if (!plan.isPro) {
-      return NextResponse.json({ error: 'pro_required' }, { status: 403 })
+    if (!plan.hasPlus) {
+      return NextResponse.json({ error: 'plan_required' }, { status: 403 })
     }
   }
 

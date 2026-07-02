@@ -12,7 +12,7 @@ export default function CheckoutClient() {
   const router = useRouter()
   const orderId = params.orderId as string
   const [status, setStatus] = useState<'loading' | 'waiting' | 'success'>('loading')
-  const [amount] = useState(CONFIG.proPrice)
+  const [amount, setAmount] = useState(CONFIG.proPrice)
 
   const [txnId, setTxnId] = useState('')
   const [verifying, setVerifying] = useState(false)
@@ -25,7 +25,13 @@ export default function CheckoutClient() {
         router.push(`/login?redirect=/checkout/${orderId}`)
         return
       }
-      // Simulate loading
+      // Lấy số tiền thực của đơn (Plus 9k hay Pro 19k)
+      const { data: order } = await supabase
+        .from('orders')
+        .select('amount')
+        .eq('id', orderId)
+        .single()
+      if (order?.amount) setAmount(order.amount)
       setTimeout(() => setStatus('waiting'), 500)
     }
     load()

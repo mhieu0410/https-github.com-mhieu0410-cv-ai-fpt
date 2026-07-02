@@ -1,4 +1,6 @@
 interface AppConfig {
+  /** Giá gói Plus tính bằng VND */
+  plusPrice: number
   /** Giá gói Pro tính bằng VND */
   proPrice: number
   /** Số CV tối đa user free được tạo */
@@ -16,8 +18,9 @@ interface AppConfig {
 }
 
 export const CONFIG: AppConfig = {
-  proPrice: Number(process.env.NEXT_PUBLIC_PRO_PRICE_VND) || 1000,
-  freeCvLimit: Number(process.env.NEXT_PUBLIC_FREE_CV_LIMIT) || 5,
+  plusPrice: Number(process.env.NEXT_PUBLIC_PLUS_PRICE_VND) || 9000,
+  proPrice: Number(process.env.NEXT_PUBLIC_PRO_PRICE_VND) || 19000,
+  freeCvLimit: Number(process.env.NEXT_PUBLIC_FREE_CV_LIMIT) || 3,
   bank: {
     bin: process.env.NEXT_PUBLIC_BANK_BIN ?? '970415',
     name: process.env.NEXT_PUBLIC_BANK_NAME ?? '',

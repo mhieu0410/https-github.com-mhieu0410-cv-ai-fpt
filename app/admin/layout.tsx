@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { isAdmin } from '@/lib/admin-auth'
 import { createServerSupabase } from '@/lib/supabase-server'
-import { LayoutDashboard, ShoppingCart, Users, MessageSquare, LogOut } from 'lucide-react'
+import { LayoutDashboard, ShoppingCart, Users, LogOut } from 'lucide-react'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createServerSupabase()
@@ -35,9 +35,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </NavLink>
           <NavLink href="/admin/users" icon={<Users className="w-4 h-4" />}>
             Người dùng
-          </NavLink>
-          <NavLink href="/admin/feedbacks" icon={<MessageSquare className="w-4 h-4" />}>
-            Feedback
           </NavLink>
         </div>
 

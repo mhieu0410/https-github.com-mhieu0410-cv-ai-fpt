@@ -13,9 +13,9 @@ export default async function AppNavbar() {
   const plan  = await getUserPlan(supabase, user.id)
   const admin = isAdmin(user.email)
 
-  const planBadge: { type: 'free' } | { type: 'pro'; daysLeft: number } =
-    plan.isPro
-      ? { type: 'pro', daysLeft: plan.daysLeft }
+  const planBadge: { type: 'free' } | { type: 'paid'; label: string; daysLeft: number } =
+    plan.hasPlus
+      ? { type: 'paid', label: plan.plan === 'pro' ? 'Pro' : 'Plus', daysLeft: plan.daysLeft }
       : { type: 'free' }
 
   return (

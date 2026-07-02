@@ -310,7 +310,7 @@ export default function CvForm({ mode, initialData, cvId }: Props) {
       if (!session) router.push('/login')
       else {
         const plan = await getUserPlan(supabase, session.user.id)
-        setIsPro(plan.isPro)
+        setIsPro(plan.hasPlus) // AI tối ưu văn phong: gói trả phí (Plus/Pro)
         setAuthLoading(false)
       }
     })

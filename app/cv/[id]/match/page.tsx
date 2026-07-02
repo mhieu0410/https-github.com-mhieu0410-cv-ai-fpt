@@ -24,12 +24,12 @@ export default async function MatchPage({
 
   if (!cv) redirect('/dashboard?error=cv_not_found')
 
-  const { isPro } = await getUserPlan(supabase, user.id)
+  const { hasPlus, isPro } = await getUserPlan(supabase, user.id)
 
   return (
     <>
       <AppNavbar />
-      <MatchForm cvId={cv.id} cvTitle={cv.title} cvContent={cv.content} isPro={isPro} />
+      <MatchForm cvId={cv.id} cvTitle={cv.title} cvContent={cv.content} hasPlus={hasPlus} isPro={isPro} />
     </>
   )
 }
