@@ -41,27 +41,27 @@ const TIERS: TierDef[] = [
   {
     key: 'plus',
     name: 'Plus',
-    price: `${fmtK(CONFIG.plusPrice)}/th`,
-    tagline: 'Gỡ mọi giới hạn',
+    price: `${fmtK(CONFIG.plusPrice)}/lần`,
+    tagline: 'Giá 1 ly trà đá (2K)',
     accent: 'bg-[#C4A1FF]',
     features: [
-      'Không giới hạn số CV',
-      'Toàn bộ 10 mẫu Premium',
+      'Mở khóa 10 mẫu Premium',
       'Xuất PDF sạch (không watermark)',
-      'Nhân bản CV',
-      'AI tối ưu văn phong',
       'Match JD: xem chi tiết (vì sao hợp, kỹ năng thiếu)',
+      'FPT Insider Secrets thực chiến',
+      'Nhân bản CV + AI tối ưu văn phong',
     ],
   },
   {
     key: 'pro',
     name: 'Pro',
     price: `${fmtK(CONFIG.proPrice)}/th`,
-    tagline: 'Bộ đồ nghề đi xin việc',
+    tagline: 'Bộ đồ nghề thực chiến 30 ngày',
     accent: 'bg-[var(--fpt-orange)]',
     highlight: true,
     features: [
-      'Tất cả quyền lợi gói Plus',
+      'Tất cả quyền lợi gói Plus 2K',
+      'Không giới hạn số CV trong 30 ngày',
       '✉️ Thư xin việc AI theo từng vị trí',
       '💡 Mẹo phỏng vấn AI theo từng vị trí',
     ],
@@ -113,7 +113,7 @@ export default function UpgradeClient({ plan = 'free' }: { plan?: PlanTier }) {
             Đầu tư cho <span className="text-[var(--fpt-orange)]">sự nghiệp</span>
           </h1>
           <p className="text-base md:text-lg font-bold text-zinc-600 max-w-2xl mx-auto">
-            Nâng cấp để mở khóa mẫu đẹp, AI tối ưu CV và bộ công cụ xin việc — chỉ bằng vài ly trà sữa mỗi tháng.
+            Nâng cấp để mở khóa mẫu đẹp, AI tối ưu CV và bộ bí mật ứng tuyển FPT — chỉ từ 2K (bằng 1 ly trà đá).
           </p>
         </motion.div>
       </section>

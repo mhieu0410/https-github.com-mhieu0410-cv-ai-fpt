@@ -18,7 +18,7 @@ interface AppConfig {
 }
 
 export const CONFIG: AppConfig = {
-  plusPrice: Number(process.env.NEXT_PUBLIC_PLUS_PRICE_VND) || 9000,
+  plusPrice: Number(process.env.NEXT_PUBLIC_PLUS_PRICE_VND) || 2000,
   proPrice: Number(process.env.NEXT_PUBLIC_PRO_PRICE_VND) || 19000,
   freeCvLimit: Number(process.env.NEXT_PUBLIC_FREE_CV_LIMIT) || 3,
   bank: {
