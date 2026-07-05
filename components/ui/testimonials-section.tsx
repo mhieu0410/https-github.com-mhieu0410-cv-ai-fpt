@@ -46,7 +46,7 @@ const TESTIMONIALS = [
     stars: 5,
     atsScore: 89,
     quote:
-      "49K/tháng mà chất lượng này? Mình đã từng bỏ 300K thuê người viết CV mà kết quả còn không bằng. Tool này hiểu được mình muốn gì từ JD và tối ưu cực kỳ chính xác.",
+      "Chỉ 2K/lần trải nghiệm mà chất lượng này? Mình đã từng bỏ 300K thuê người viết CV mà kết quả còn không bằng. Tool này hiểu được mình muốn gì từ JD và tối ưu cực kỳ chính xác.",
   },
   {
     init: "NH",

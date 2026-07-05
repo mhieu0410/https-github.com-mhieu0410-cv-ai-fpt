@@ -36,16 +36,16 @@ const TIERS: Tier[] = [
   {
     name: "Gói Plus",
     price: `${fmtK(CONFIG.plusPrice)}`,
-    sub: "/ Tháng · Gỡ mọi giới hạn",
+    sub: "/ Lần · Giá 1 ly trà đá",
     cardClass: "bg-[#C4A1FF]",
     checkStroke: "#fff",
     buttonClass: "bg-zinc-950 text-white",
     features: [
-      "Tạo CV không giới hạn",
-      "Toàn bộ 10 mẫu Premium",
+      "Mở khóa 10 mẫu CV Premium",
       "Xuất PDF sạch (không watermark)",
+      "Match JD: Phân tích chi tiết AI",
+      "FPT Insider Secrets thực chiến",
       "Nhân bản CV + AI tối ưu văn phong",
-      "Match JD: xem phân tích chi tiết",
     ],
   },
   {
@@ -57,7 +57,8 @@ const TIERS: Tier[] = [
     buttonClass: "bg-zinc-950 text-white",
     highlight: true,
     features: [
-      "Tất cả quyền lợi gói Plus",
+      "Tất cả quyền lợi gói Plus 2K",
+      "Tạo CV không giới hạn 30 ngày",
       "✉️ Thư xin việc AI theo từng vị trí",
       "💡 Mẹo phỏng vấn AI theo từng vị trí",
     ],
@@ -83,7 +84,7 @@ export const PricingSectionAnimated = () => {
             Đầu Tư<br />Thông Minh
           </h2>
           <p className="text-xl font-bold text-zinc-500 mt-4 max-w-[55ch]">
-            Giá 1 ly trà sữa đổi lấy cơ hội OJT mơ ước — không cần suy nghĩ nhiều.
+            Giá 1 ly trà đá (2K) đổi lấy bộ bí kíp ứng tuyển FPT mơ ước — không cần suy nghĩ nhiều.
           </p>
         </motion.div>
 
